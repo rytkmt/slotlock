@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-14
+
 ### Added
 
 - Release に linux/arm64、darwin/amd64、darwin/arm64 のバイナリを添付
