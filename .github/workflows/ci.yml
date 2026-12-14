@@ -1,0 +1,44 @@
+name: ci
+
+# push / PR で、vet・test・ビルドとスモークテストを4プラットフォームの実機ランナーで実行する。
+# リポジトリは public なので、標準ランナーは無料。
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest      # linux/amd64
+          - ubuntu-24.04-arm   # linux/arm64
+          - macos-latest       # darwin/arm64
+          - macos-15-intel     # darwin/amd64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build
+        run: CGO_ENABLED=0 go build -o slotlock .
+
+      - name: Smoke test
+        run: bash scripts/smoke.sh ./slotlock
