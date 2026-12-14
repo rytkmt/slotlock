@@ -6,6 +6,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- Release に linux/arm64、darwin/amd64、darwin/arm64 のバイナリを添付
+  （資産名 `slotlock_<os>_<arch>`）
+- Release に `checksums.txt`（sha256sum 形式）を添付
+
+### Changed
+
+- Release のビルドを linux/amd64 のみから4プラットフォーム（linux/darwin × amd64/arm64）に拡張。
+  従来の資産名 `slotlock`（= `slotlock_linux_amd64`）と `slotlock-herdr` も引き続き添付する
+- README の「インストール」節に、対応プラットフォームと資産名の表、`uname` から資産名を組み立てる例を追加
+
 ## [0.4.0] - 2026-10-17
 
 ### Added

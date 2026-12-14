@@ -106,15 +106,40 @@ n=$(slotlock acquire --scope rspec --key myjob --min 2 --max 8) && echo "確保�
 
 ## インストール
 
-[GitHub Release](https://github.com/rytkmt/slotlock/releases) に linux/amd64 の
-`slotlock` バイナリと `slotlock-herdr` スクリプトを添付しています。public な
-Release なので認証不要でダウンロードできます。
+[GitHub Release](https://github.com/rytkmt/slotlock/releases) に、プラットフォーム別の
+`slotlock` バイナリ、`slotlock-herdr` スクリプト、`checksums.txt`（sha256sum 形式）を
+添付しています。public な Release なので認証不要でダウンロードできます。
+
+| OS | CPU | 資産名 |
+| --- | --- | --- |
+| Linux | x86_64 (amd64) | `slotlock_linux_amd64` |
+| Linux | arm64 | `slotlock_linux_arm64` |
+| macOS | Intel (amd64) | `slotlock_darwin_amd64` |
+| macOS | Apple Silicon (arm64) | `slotlock_darwin_arm64` |
+
+資産名 `slotlock`（拡張子なし）は後方互換のために残してあり、`slotlock_linux_amd64` と
+同じバイナリです。
+
+`uname` から資産名を組み立てる例です。
 
 ```sh
 BASE=https://github.com/rytkmt/slotlock/releases/latest/download
-curl -fsSL "$BASE/slotlock"        -o ~/.local/bin/slotlock
-curl -fsSL "$BASE/slotlock-herdr"  -o ~/.local/bin/slotlock-herdr
+OS=$(uname -s | tr '[:upper:]' '[:lower:]')   # linux / darwin
+ARCH=$(uname -m)
+case "$ARCH" in
+  x86_64)        ARCH=amd64 ;;
+  aarch64|arm64) ARCH=arm64 ;;
+esac
+mkdir -p ~/.local/bin
+curl -fsSL "$BASE/slotlock_${OS}_${ARCH}" -o ~/.local/bin/slotlock
+curl -fsSL "$BASE/slotlock-herdr"         -o ~/.local/bin/slotlock-herdr
 chmod +x ~/.local/bin/slotlock ~/.local/bin/slotlock-herdr
+```
+
+ダウンロードの検証には `checksums.txt` を使います（資産名と同じファイル名で比較する場合）。
+
+```sh
+curl -fsSL "$BASE/checksums.txt" | grep " slotlock_${OS}_${ARCH}\$"   # 期待する sha256
 ```
 
 `latest/download` は常に最新リリースへ解決されるので、新しいバージョンが出ても
