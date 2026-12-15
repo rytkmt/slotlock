@@ -59,7 +59,8 @@ if "$BIN" acquire --scope s --key k4 --min 2 --max 4 2>/dev/null; then
 fi
 
 # list に出る
-"$BIN" list --scope s | grep -q k1 || fail "list shows k1"
+list_out=$("$BIN" list --scope s)
+case "$list_out" in *k1*) ;; *) fail "list shows k1" ;; esac
 
 # release / force-release
 "$BIN" release --scope s --key k1 || fail "release"
